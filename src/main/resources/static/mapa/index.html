@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="gl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa de proximidade</title>
+  <link rel="stylesheet" href="mapa.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Mapa de proximidade</h1>
+    <form id="acceso">
+      <label for="codigo">Código de acceso</label>
+      <input id="codigo" type="text" autocomplete="off" autocapitalize="off"
+        spellcheck="false" placeholder="xestion-demo" required>
+      <button type="submit">Entrar</button>
+    </form>
+    <div id="version" hidden>
+      <label for="norma">Norma</label>
+      <select id="norma">
+        <option value="v1">v1 · 500 m</option>
+        <option value="v2">v2 · 5000 m</option>
+      </select>
+    </div>
+    <div id="estado" role="status"></div>
+  </header>
+  <main>
+    <section class="panel" id="panel" hidden></section>
+    <svg id="plano" role="img" aria-label="Plano de edificios e instalación"></svg>
+  </main>
+  <script src="mapa.js"></script>
+</body>
+</html>

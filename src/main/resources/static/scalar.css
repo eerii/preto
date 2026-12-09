@@ -1,0 +1,104 @@
+@font-face {
+  font-family: 'Barlow';
+  src: url('/fonts/barlow-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  src: url('/fonts/barlow-500-latin.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  src: url('/fonts/barlow-600-latin.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces-600-latin.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+.light-mode {
+  --scalar-font: 'Barlow', sans-serif;
+  --scalar-font-code: ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
+  --scalar-background-1: #fffdf7;
+  --scalar-background-2: #f7f1e4;
+  --scalar-background-3: #ece2d0;
+  --scalar-color-1: #14100c;
+  --scalar-color-2: #4a4034;
+  --scalar-color-3: #6b5b47;
+  --scalar-color-accent: #1f3c88;
+  --scalar-border-color: #d8ccb8;
+  --scalar-button-1: #1f3c88;
+  --scalar-button-1-color: #fffdf7;
+  --scalar-sidebar-background-1: #f7f1e4;
+  --scalar-sidebar-item-active-background: #ece2d0;
+}
+
+html,
+body {
+  background: var(--scalar-background-1);
+  color: var(--scalar-color-1);
+  font-family: var(--scalar-font);
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+.scalar-app h1,
+.scalar-app h2,
+.scalar-app h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+a,
+button {
+  outline-offset: 2px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #1f3c88;
+}
+
+code,
+pre,
+.scalar-code-block {
+  font-family: var(--scalar-font-code);
+}
+
+.scalar-app {
+  background: var(--scalar-background-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

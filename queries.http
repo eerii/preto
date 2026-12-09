@@ -1,0 +1,96 @@
+### Preto: fluxo completo
+### Require `bin/pg start` e `ns ./gradlew bootRun`
+
+@base = http://localhost:8080
+
+### 1. Token
+# @name sesion
+POST {{base}}/codigos/sesion
+Content-Type: application/json
+
+{ "codigo": "xestion-demo" }
+
+###
+@token = {{sesion.response.body.token}}
+
+### 2. Comunidade visible
+GET {{base}}/comunidades
+Authorization: Bearer {{token}}
+
+### 3. Instalacións e puntos
+GET {{base}}/comunidades/{{comunidadeId}}/instalacions
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/puntos-subministro?page=0&size=5
+Authorization: Bearer {{token}}
+
+### 4. Serie mensual
+GET {{base}}/puntos-subministro/ES002100000000000001AB/series-lectura?ano=2026&mes=12
+Authorization: Bearer {{token}}
+
+### 5. Validación de proximidade (v2 con cabeceira)
+POST {{base}}/puntos-subministro/ES002100000000000001AB/validacions
+Authorization: Bearer {{token}}
+API-Version: v2
+Idempotency-Key: validacion-1
+Content-Type: application/json
+
+{ "evidencias": [ { "tipo": "CENTRO_TRANSFORMACION", "referencia": "CT-MEIXIDE" } ] }
+
+### 6. Coeficientes do acordo
+GET {{base}}/acordos-reparto/{{acordoId}}/versions-coeficientes
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/versions-coeficientes/{{versionId}}/coeficientes?mes=12
+Authorization: Bearer {{token}}
+
+### 7. Reparto mensual
+# @name reparto
+POST {{base}}/repartos
+Authorization: Bearer {{token}}
+Idempotency-Key: reparto-2026-12
+Content-Type: application/json
+
+{ "comunidadeId": "{{comunidadeId}}", "periodo": "2026-12" }
+
+###
+GET {{base}}/repartos/{{reparto.response.body.id}}/resultado
+Authorization: Bearer {{token}}
+
+### 8. Liquidación
+# @name liquidacion
+POST {{base}}/liquidacions
+Authorization: Bearer {{token}}
+Idempotency-Key: liquidacion-2026-12
+Content-Type: application/json
+
+{ "repartoId": "{{reparto.response.body.id}}" }
+
+###
+GET {{base}}/liquidacions/{{liquidacion.response.body.id}}
+Authorization: Bearer {{token}}
+
+###
+POST {{base}}/liquidacions/{{liquidacion.response.body.id}}/peche
+Authorization: Bearer {{token}}
+Idempotency-Key: peche-2026-12
+
+### 9. Exportación
+GET {{base}}/liquidacions/{{liquidacion.response.body.id}}/exportacion
+Authorization: Bearer {{token}}
+
+### 10. Erros
+# Os POST de reparto, liquidación, peche e validación levan Idempotency-Key; sen ela devolven 400.
+GET {{base}}/comunidades/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
+
+###
+POST {{base}}/repartos
+Authorization: Bearer {{token}}
+Idempotency-Key: reparto-2026-12
+Content-Type: application/json
+API-Version: v9
+
+{ "comunidadeId": "{{comunidadeId}}", "periodo": "2026-12" }
