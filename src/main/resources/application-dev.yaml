@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/preto}
+    username: ${SPRING_DATASOURCE_USERNAME:preto}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+
+preto:
+  seed:
+    catastro: true
+  calc:
+    url: ${PRETO_CALC_URL:http://localhost:8081}

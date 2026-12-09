@@ -1,0 +1,7 @@
+.gradle-home/
+.gradle/
+.pgdata/
+build/
+.classpath
+.project
+.settings/

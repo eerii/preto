@@ -1,0 +1,159 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'gal.preto'
+version = '0.1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.1'
+    implementation 'com.scalar.maven:scalar-webmvc:0.12.3'
+    implementation 'org.springframework.retry:spring-retry:2.0.13'
+    implementation 'org.springframework.boot:spring-boot-starter-aspectj'
+
+    runtimeOnly 'org.postgresql:postgresql'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.register('exportOas', Test) {
+    group = 'documentation'
+    description = 'Escribe docs/api/openapi.yaml desde o código'
+    useJUnitPlatform()
+    filter {
+        includeTestsMatching 'gal.preto.OasExportTest'
+    }
+    systemProperty 'preto.exportOas', 'true'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+}
+
+tasks.register('run') {
+    group = 'application'
+    description = 'Arranca a API, agarda a que responda e abre o mapa e Scalar no navegador'
+
+    dependsOn tasks.named('bootJar')
+
+    doLast {
+        def libre = { int p ->
+            try {
+                new ServerSocket(p).close()
+                return true
+            } catch (Exception ignored) {
+                return false
+            }
+        }
+
+        int pedido = Integer.parseInt((findProperty('port') ?: '8080').toString())
+        int porto = pedido
+        while (porto < pedido + 20 && !libre(porto)) {
+            porto++
+        }
+        if (porto != pedido) {
+            println "O porto ${pedido} esta ocupado. Uso o ${porto}."
+        }
+        def base = "http://localhost:${porto}"
+
+        def responde = {
+            try {
+                def conexao = new URL("${base}/actuator/health").openConnection()
+                conexao.connectTimeout = 1000
+                conexao.readTimeout = 1000
+                return conexao.responseCode == 200
+            } catch (Exception ignored) {
+                return false
+            }
+        }
+
+        if (responde()) {
+            println "Xa hai unha instancia en ${base}. Paroa antes de lanzar outra."
+            return
+        }
+
+        def baseDatos = false
+        try {
+            new Socket('localhost', 5433).close()
+            baseDatos = true
+        } catch (Exception ignored) {
+            baseDatos = false
+        }
+        if (!baseDatos) {
+            println 'Postgres non escoita en localhost:5433. Executa bin/pg start, ou bin/pg reset se a base vén do modelo vello.'
+            return
+        }
+
+        def jar = tasks.bootJar.archiveFile.get().asFile
+        def log = file("$buildDir/run.log")
+        def proceso = new ProcessBuilder(
+            "${System.getProperty('java.home')}/bin/java", '-jar', jar.absolutePath,
+            "--server.port=${porto}"
+        ).redirectErrorStream(true).redirectOutput(log).start()
+        println "Log da aplicacion en ${log}"
+
+        def listo = false
+        for (int intento = 1; intento <= 600 && !listo; intento++) {
+            Thread.sleep(1000)
+            try {
+                def conexao = new URL("${base}/actuator/health/readiness").openConnection()
+                conexao.connectTimeout = 1000
+                conexao.readTimeout = 1000
+                listo = conexao.responseCode == 200
+            } catch (Exception ignored) {
+                listo = false
+            }
+            if (intento % 15 == 0 && !listo) {
+                println "Agardando a que a API estea lista (${intento} s). O seed consulta o Catastro."
+            }
+        }
+
+        if (!listo) {
+            println "A API non estivo lista en 600 segundos. Ultimas linas de ${log}:"
+            println log.readLines().takeLast(30).join('\n')
+            proceso.destroy()
+            return
+        }
+
+        def codigos = log.readLines().findAll { it.contains('Codigos') }
+        if (codigos.isEmpty()) {
+            println 'Os codigos de dev estan en docs/estado.md (xestion-demo, consulta-demo, recuperacion-demo, punto01 a punto25).'
+        } else {
+            codigos.each { println it }
+        }
+
+        println "API en ${base}. Os codigos estan no log do seed, unhas liñas mais arriba."
+        ['/mapa/', '/scalar'].each { ruta ->
+            def url = "${base}${ruta}"
+            try {
+                new ProcessBuilder(['xdg-open', url] as String[]).redirectErrorStream(true).start()
+                println "Aberto ${url}"
+            } catch (Exception ignored) {
+                println "Abre ti: ${url}"
+            }
+        }
+        println 'Ctrl-C para parar.'
+
+        Runtime.runtime.addShutdownHook { proceso.destroy() }
+        proceso.waitFor()
+    }
+}

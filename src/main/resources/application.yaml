@@ -1,0 +1,83 @@
+spring:
+  application:
+    name: preto
+  profiles:
+    default: dev
+  sql:
+    init:
+      mode: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  paths-to-exclude: /scalar,/scalar/**
+
+scalar:
+  enabled: true
+  url: /v3/api-docs
+  path: /scalar
+  page-title: Preto
+  theme: none
+  layout: modern
+  default-request-body-view: form
+  custom-css: "@import url('/scalar.css');"
+  show-badges-in-sidebar: true
+  localization:
+    locale: gl
+    translations:
+      common:
+        description: Descrición
+        httpMethod: Método HTTP
+        path: Ruta
+        copyDefault: Copiar valor por defecto
+        copyExample: Copiar exemplo
+      navigation:
+        introduction: Introdución
+        operations: Operacións
+        webhooks: Webhooks
+      server:
+        label: Servidor
+        select: Selecciona un servidor
+      search:
+        label: Buscar
+        placeholder: Buscar...
+        noResults: Sen resultados
+      response:
+        exampleResponses: Respostas de exemplo
+        noBody: Sen corpo
+        showSchema: Amosar esquema
+        status: Estado
+      models:
+        label: Modelos
+      operation:
+        testRequest: Probar
+        requestBody: Corpo
+        parameters: Parámetros
+        responses: Respostas
+        codeSample: Exemplo de código
+        body: Corpo
+        headers: Cabeceiras
+        queryParameters: Parámetros de consulta
+        pathParameters: Parámetros de ruta
+        requestExample: Exemplo de petición
+        selectedContentType: Tipo de contido
+      apiClient:
+        requestBlock:
+          authentication: Autenticación
+          headers: Cabeceiras
+          queryParameters: Parámetros de consulta
+          requestBody: Corpo
+        responseBlock:
+          response: Resposta
+        responseEmpty:
+          sendRequest: Enviar petición
+
+preto:
+  catastro:
+    url: ${PRETO_CATASTRO_URL:https://ovc.catastro.meh.es/INSPIRE/wfsBU.aspx}
